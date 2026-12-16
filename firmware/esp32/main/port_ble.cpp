@@ -47,6 +47,7 @@ void PhoneLink::forget() {}
 void PhoneLink::set_name(const std::string&) {}
 bool PhoneLink::ready() const { return false; }
 void PhoneLink::set_relay_wanted(bool) {}
+void PhoneLink::nudge_relay() {}
 bool phone_trusted(uint16_t) { return false; }
 
 #else
@@ -456,6 +457,10 @@ bool PhoneLink::ready() const { return g_conn.load() != kNone && g_trusted.load(
 void PhoneLink::set_relay_wanted(bool wanted) {
   if (g_relay_wanted.exchange(wanted) == wanted || !g_started) return;
   schedule(&g_relay_ev);
+}
+
+void PhoneLink::nudge_relay() {
+  if (g_started) schedule(&g_relay_ev);
 }
 
 #endif  // CONFIG_BT_NIMBLE_ENABLED
